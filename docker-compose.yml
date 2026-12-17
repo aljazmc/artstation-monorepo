@@ -1,0 +1,14 @@
+# Blender and Ruff of ./project.sh, in aljazmc/blender-debian as in the CI, on
+# the repository as it is on the host: the files it writes are the host user's.
+
+name: artstation-monorepo
+
+services:
+    blender:
+        image: aljazmc/blender-debian:5.2.3-20261214
+        user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+        working_dir: /w
+        environment:
+            HOME: /tmp
+        volumes:
+            - .:/w

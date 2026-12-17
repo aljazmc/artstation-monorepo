@@ -24,15 +24,19 @@ A new project: copy `starter/`, a cube that turns once round in 10 seconds, to `
 
 ## Running things
 
-Blender runs in Docker, nothing is installed on the host:
+Blender and Ruff run in Docker, in [`aljazmc/blender-debian`](https://hub.docker.com/r/aljazmc/blender-debian), the image of the CI, nothing is installed on the host:
 
 ```sh
-B="docker run --rm -u $(id -u):$(id -g) -v $PWD:/w -w /w aljazmc/blender-debian:5.2.3-20261214"
-$B blender -b --python-exit-code 1 -P exportpng100.py -- starter   # build/starter100.png
-$B blender -b --python-exit-code 1 -P exportmp4.py -- starter      # build/starter.mp4
-$B blender -b --python-exit-code 1 -P saveblend.py -- starter      # blend/starter.blend
-$B ruff check --no-cache .                                              # lint
+./project.sh png starter      # build/starter100.png
+./project.sh mp4 starter      # build/starter.mp4
+./project.sh blend starter    # blend/starter.blend, to open in Blender
+./project.sh lint             # lint with Ruff
+./project.sh fix              # write the fixes of Ruff
+./project.sh blender <args>   # any Blender command, e.g. ./project.sh blender --version
+./project.sh shell            # a shell in the container
 ```
+
+`docker-compose.yml` runs them as the host user on the repository; `build/` and `blend/` are ignored by git. Blender renders on the CPU there: a frame of `starter` takes about 45 seconds, so `mp4` of its 250 frames takes hours; fewer `FRAMES` in the project's script make a quicker draft.
 
 ## CI
 

@@ -1,0 +1,5 @@
+# renders of exportpng100.py and exportmp4.py
+build/
+
+# scenes of saveblend.py
+blend/
