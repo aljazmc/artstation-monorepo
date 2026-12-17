@@ -10,7 +10,7 @@ Blender scenes for [ArtStation](https://www.artstation.com/), made by Python scr
 
 | Path | What it is |
 | --- | --- |
-| `<project>/<name>.py` | A project. Its folder is `<name>` or `<theme>-<name>`, e.g. `defaultscene/defaultscene.py`. |
+| `<project>/<name>.py` | A project. Its folder is `<name>` or `<theme>-<name>`, e.g. `starter/starter.py`. |
 | `exportpng100.py` | Renders frame 100 of a project to `build/<project>100.png`, 1920×1080, RGBA. |
 | `exportmp4.py` | Renders the animation of a project to `build/<project>.mp4`, 1920×1080, H.264. |
 | `saveblend.py` | Saves the scene of a project to `blend/<project>.blend`, to open it in Blender. |
@@ -18,9 +18,9 @@ Blender scenes for [ArtStation](https://www.artstation.com/), made by Python scr
 
 ## A project
 
-A project's script builds its scene with `bpy` and defines `load_project(target)`: it builds the scene, makes the folder `target` at the root of the repository and returns the path of the output without its extension, e.g. `build/defaultscene`. The exporters run it with `runpy` and add the extension. Scripts are self-contained: none imports another.
+A project's script builds its scene with `bpy` and defines `load_project(target)`: it builds the scene, makes the folder `target` at the root of the repository and returns the path of the output without its extension, e.g. `build/starter`. The exporters run it with `runpy` and add the extension. Scripts are self-contained: none imports another.
 
-A new project: copy `defaultscene/` to `<name>/`, rename the script to `<name>.py` and change its scene.
+A new project: copy `starter/`, a cube that turns once round in 10 seconds, to `<name>/`, rename the script to `<name>.py` and change its scene.
 
 ## Running things
 
@@ -28,9 +28,9 @@ Blender runs in Docker, nothing is installed on the host:
 
 ```sh
 B="docker run --rm -u $(id -u):$(id -g) -v $PWD:/w -w /w aljazmc/blender-debian:5.2.3-20261214"
-$B blender -b --python-exit-code 1 -P exportpng100.py -- defaultscene   # build/defaultscene100.png
-$B blender -b --python-exit-code 1 -P exportmp4.py -- defaultscene      # build/defaultscene.mp4
-$B blender -b --python-exit-code 1 -P saveblend.py -- defaultscene      # blend/defaultscene.blend
+$B blender -b --python-exit-code 1 -P exportpng100.py -- starter   # build/starter100.png
+$B blender -b --python-exit-code 1 -P exportmp4.py -- starter      # build/starter.mp4
+$B blender -b --python-exit-code 1 -P saveblend.py -- starter      # blend/starter.blend
 $B ruff check --no-cache .                                              # lint
 ```
 
