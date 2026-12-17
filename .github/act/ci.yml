@@ -1,0 +1,40 @@
+name: CI artstation-monorepo
+
+on: workflow_dispatch
+
+permissions:
+    contents: read
+
+jobs:
+    lint:
+        if: github.actor == 'nektos/act'
+        runs-on: blender
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@v7
+            - run: ruff check --no-cache .
+
+    build:
+        needs: lint
+        if: github.actor == 'nektos/act'
+        runs-on: blender
+        timeout-minutes: 20
+        env:
+            PYTHONDONTWRITEBYTECODE: "1"
+        steps:
+            - uses: actions/checkout@v7
+            - name: Take over /ci
+              run: |
+                  sudo chown "$(id -u):$(id -g)" /ci
+                  rm -rf /ci/build
+                  mkdir -p /ci/build
+
+            - name: Export the models
+              run: |
+                  for model in */; do
+                      model=$(basename "$model")
+                      blender -b --python-exit-code 1 -P exportpng100.py -- "$model"
+                      test -s "build/${model}100.png"
+                  done
+                  cp -v build/*.png /ci/build/
+
