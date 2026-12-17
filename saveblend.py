@@ -1,0 +1,21 @@
+import os
+import runpy
+import sys
+
+import bpy
+
+
+def project_script():
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if not args:
+        sys.exit("usage: blender -b -P <script> -- <project>")
+    project = args[0]
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), project,
+                          project.rsplit("-", 1)[-1] + ".py")
+    if not os.path.isfile(script):
+        sys.exit(f"project not found: {os.path.dirname(script)}")
+    return script
+
+output = runpy.run_path(project_script())["load_project"]("blend")
+
+bpy.ops.wm.save_as_mainfile(filepath=output + ".blend")
