@@ -1,5 +1,11 @@
 # artstation-monorepo
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Blender: 5.2](https://img.shields.io/badge/Blender-5.2-e87d0d?logo=blender&logoColor=white)](https://www.blender.org/)
+[![Output: PNG · MP4 · .blend](https://img.shields.io/badge/output-PNG%20%C2%B7%20MP4%20%C2%B7%20.blend-0a7bbb)](#running-things)
+[![Docker: aljazmc/blender-debian](https://img.shields.io/badge/Docker-aljazmc%2Fblender--debian-2496ed?logo=docker&logoColor=white)](https://hub.docker.com/r/aljazmc/blender-debian)
+[![CI: local, act](https://img.shields.io/badge/CI-local%2C%20act-6b4fbb?logo=githubactions&logoColor=white)](#ci)
+
 Blender scenes for [ArtStation](https://www.artstation.com/), made by Python scripts: one folder a project, and three exporters at the root that turn a project into a picture, a video or a `.blend` file.
 
 | Path | What it is |
