@@ -1,5 +1,5 @@
 -W .github/act/ci.yml
--P blender=aljazmc/blender-debian:5.2.3-20261212
+-P blender=aljazmc/blender-debian:5.2.3-20261214
 --pull=false
 --detect-event
 --container-options -v artstation-monorepo-ci:/ci
