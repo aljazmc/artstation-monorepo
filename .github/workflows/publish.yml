@@ -1,0 +1,120 @@
+# Only the job lint, ShellCheck and Ruff, runs for now: remove the "# " at the start of the other lines to enable the rest.
+#
+# # Releases the projects of .github/packages.sh on each push to main: every project whose
+# # __version__ has no tag <project>-v<version> yet renders frame 100 and saves its scene, and
+# # the PNG and the .blend are released on GitHub with that tag and the commits since its last
+# # release as notes. ArtStation has no API to publish to, so the post itself is made manually
+# # from the release. The animation is not rendered: on the CPU of a runner it takes hours.
+# # Raising a project's version is what releases it; a project changed with the same version
+# # only gets a warning. A failed job can be rerun: it keeps the release of its first run.
+# #
+# # It runs on GitHub's own ubuntu-latest, with the official build of Blender installed there;
+# # the local CI (.github/act/ci.yml) renders in aljazmc/blender-debian instead.
+#
+name: Release
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+# one release run at a time, never cancelled halfway
+concurrency:
+    group: release
+    cancel-in-progress: false
+
+jobs:
+    # the shell scripts, and the Python scripts, as the local CI lints them, before anything is released
+    lint:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@v7
+            # ShellCheck comes with the runner
+            - name: Install Ruff
+              run: pipx install ruff==0.17.7
+            - run: ruff check --no-cache .
+            - run: shellcheck project.sh .github/packages.sh
+
+#     # the packages to release: those whose version has no tag <package>-v<version> yet
+#     plan:
+#         needs: lint
+#         runs-on: ubuntu-latest
+#         timeout-minutes: 5
+#         outputs:
+#             packages: ${{ steps.plan.outputs.packages }}
+#         steps:
+#             - uses: actions/checkout@v7
+#               with:
+#                   # the tags too, which tell what is released
+#                   fetch-depth: 0
+#             - id: plan
+#               run: |
+#                   packages=$(.github/packages.sh unreleased)
+#                   echo "To release: $packages"
+#                   echo "packages=$packages" >> "$GITHUB_OUTPUT"
+#                   for package in $(.github/packages.sh stale); do
+#                       echo "::warning::$package changed since $(.github/packages.sh tag "$package") with the same version: raise its version to release it"
+#                   done
+#
+#     # one job a package: tests and packs it, releases it on GitHub with its tag, and leaves the post on ArtStation to be made from it
+#     release:
+#         needs: plan
+#         if: needs.plan.outputs.packages != '[]'
+#         runs-on: ubuntu-latest
+#         timeout-minutes: 30
+#         permissions:
+#             contents: write  # to create the tag and the release
+#         strategy:
+#             fail-fast: false
+#             matrix:
+#                 package: ${{ fromJSON(needs.plan.outputs.packages) }}
+#         env:
+#             PACKAGE: ${{ matrix.package }}
+#             BLENDER: blender-5.2.3-linux-x64
+#             BLENDER_URL: https://download.blender.org/release/Blender5.2/blender-5.2.3-linux-x64.tar.xz
+#         steps:
+#             - uses: actions/checkout@v7
+#               with:
+#                   # the tags too, for the notes since the last release
+#                   fetch-depth: 0
+#
+#             - name: Read the version and the tag
+#               run: |
+#                   {
+#                       echo "VERSION=$(.github/packages.sh version "$PACKAGE")"
+#                       echo "TAG=$(.github/packages.sh tag "$PACKAGE")"
+#                   } >> "$GITHUB_ENV"
+#
+#             - name: Install Blender
+#               run: |
+#                   sudo apt-get update
+#                   sudo apt-get install -y --no-install-recommends \
+#                       libegl1 libgl1 libsm6 libx11-6 libxfixes3 libxi6 \
+#                       libxkbcommon0 libxrender1 libxxf86vm1 xz-utils
+#                   curl -fsSL "$BLENDER_URL" | tar -xJ -C "$RUNNER_TEMP"
+#                   echo "$RUNNER_TEMP/$BLENDER" >> "$GITHUB_PATH"
+#
+#             - name: Render frame 100 and save the scene
+#               run: |
+#                   blender -b --python-exit-code 1 -P exportpng100.py -- "$PACKAGE"
+#                   blender -b --python-exit-code 1 -P saveblend.py -- "$PACKAGE"
+#                   test -s "build/${PACKAGE}100.png"
+#                   test -s "blend/$PACKAGE.blend"
+#
+#             # a rerun of a failed job keeps the release of its first run
+#             - name: Release on GitHub, with its tag
+#               env:
+#                   GH_TOKEN: ${{ github.token }}
+#               run: |
+#                   if ! gh release view "$TAG" > /dev/null 2>&1; then
+#                       .github/packages.sh notes "$PACKAGE" > "$RUNNER_TEMP/notes.md"
+#                       gh release create "$TAG" "build/${PACKAGE}100.png" "blend/$PACKAGE.blend" \
+#                           --target "$GITHUB_SHA" --title "$PACKAGE $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+#                   fi
+#
+#             - name: Say where it goes
+#               run: echo "Post build/${PACKAGE}100.png of the release $TAG on https://www.artstation.com/myartstation/project/new" >> "$GITHUB_STEP_SUMMARY"

@@ -13,6 +13,7 @@ jobs:
         steps:
             - uses: actions/checkout@v7
             - run: ruff check --no-cache .
+            - run: shellcheck project.sh .github/packages.sh
 
     build:
         needs: lint
@@ -29,12 +30,13 @@ jobs:
                   rm -rf /ci/build
                   mkdir -p /ci/build
 
-            - name: Export the models
+            # every project, by the list of .github/packages.sh, never build/ or blend/
+            - name: Render frame 100 of each project
               run: |
-                  for model in */; do
-                      model=$(basename "$model")
-                      blender -b --python-exit-code 1 -P exportpng100.py -- "$model"
-                      test -s "build/${model}100.png"
+                  for project in $(.github/packages.sh list); do
+                      .github/packages.sh version "$project"
+                      blender -b --python-exit-code 1 -P exportpng100.py -- "$project"
+                      test -s "build/${project}100.png"
                   done
                   cp -v build/*.png /ci/build/
 

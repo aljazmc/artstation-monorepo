@@ -5,6 +5,8 @@ keeps looking at it.
 The exporters at the root run load_project(target) with runpy; open the file
 in Blender's text editor and run it to build the scene there."""
 
+__version__ = "1.0.0"
+
 import math
 import os
 

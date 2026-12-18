@@ -17,6 +17,8 @@ A monorepo of Blender scenes for [ArtStation](https://www.artstation.com/), each
 | `exportmp4.py` | Renders a project's animation to `build/<project>.mp4` at 1920×1080, H.264. |
 | `saveblend.py` | Saves a project's scene to `blend/<project>.blend`, for opening in Blender. |
 | `.github/act/ci.yml` | The local continuous integration workflow. |
+| `.github/packages.sh` | The packages, their versions and release tags, shared by the local CI and the release workflow. |
+| `.github/workflows/publish.yml` | The release workflow. Only its `lint` job (ShellCheck and Ruff) is active until there is something to release. |
 
 ## Projects
 
@@ -54,6 +56,20 @@ gh act --trust-project-actrc
 ```
 
 act reads `.actrc`, which runs `.github/act/ci.yml` in `aljazmc/blender-debian`. Without `--trust-project-actrc`, act ignores the container options in `.actrc`, which mount the output volume. The workflow lints the scripts with Ruff, renders frame 100 of every project, and copies the images to the `artstation-monorepo-ci` Docker volume, under `build/`.
+
+## Releases
+
+Each project is a package of its own: it is tested, versioned and released independently, while the tooling at the root is shared. `.github/packages.sh` defines the packages, the folders with their script `<name>.py`, versioned by its `__version__`, never `build/` or `blend/`, for the local CI and the release workflow alike:
+
+```sh
+.github/packages.sh list                 # the packages
+.github/packages.sh tag starter          # the release tag of one, starter-v1.0.0
+.github/packages.sh unreleased           # the packages whose version has no release yet
+```
+
+`.github/workflows/publish.yml` releases on every push to `main`: each package whose version has no tag `<package>-v<version>` yet is rendered at frame 100 and saved as a `.blend`, released on GitHub with that tag, its PNG and `.blend` files, and the commits since its previous release as notes, and left for posting. ArtStation offers no API for publishing, so the post itself is made manually from the release. The animation is not rendered there, as it would take hours on the CPU of a runner. Raising a package's version is therefore what releases it; a package that changed without a new version only produces a warning. A failed job can be rerun, as it keeps the release of its first run.
+
+The workflow stays commented out until there is something to release, except for its `lint` job, which runs ShellCheck and Ruff on every push to `main`. To enable it, remove the `# ` at the start of the remaining lines; the header of the file lists what has to be set up before the first run.
 
 ## License
 
