@@ -59,7 +59,7 @@ act reads `.actrc`, which runs `.github/act/ci.yml` in `aljazmc/blender-debian`.
 
 ## Naming conventions
 
-A project's folder is `<name>` or `<theme>-<name>`, with its script `<name>.py`, whose `__version__` is a semantic version. A release is tagged `<project>-v<version>`, and its files are `<project>100.png` and `<project>.blend`: for example, `starter-v1.0.0`, `starter100.png` and `starter.blend`.
+A project's folder is `<name>` or `<theme>-<name>`, with its script `<name>.py`, whose `__version__` is a semantic version. A release is tagged `<project>-v<version>`, and its file is `<project>-<version>.zip`, the project's source code with the root exporters, under the folder `<project>-<version>/`: for example, `starter-v1.0.0` and `starter-1.0.0.zip`.
 
 ## Releases
 
@@ -71,7 +71,7 @@ Each project is a package of its own: it is tested, versioned and released indep
 .github/packages.sh unreleased           # the packages whose version has no release yet
 ```
 
-`.github/workflows/publish.yml` releases on every push to `main`: each package whose version has no tag `<package>-v<version>` yet is rendered at frame 100 and saved as a `.blend`, released on GitHub with that tag, its PNG and `.blend` files, and the commits since its previous release as notes, and left for posting. ArtStation offers no API for publishing, so the post itself is made manually from the release. The animation is not rendered there, as it would take hours on the CPU of a runner. Raising a package's version is therefore what releases it; a package that changed without a new version only produces a warning. A failed job can be rerun, as it keeps the release of its first run.
+`.github/workflows/publish.yml` releases on every push to `main`: each package whose version has no tag `<package>-v<version>` yet is released on GitHub with that tag, the commits since its previous release as notes, and its source code as committed, in `<project>-<version>.zip`: its folder together with the exporters of the root and the license, so that it renders on its own. ArtStation offers no API for publishing, so the post itself is made manually; the release needs no Blender, as the local CI renders every project. Raising a package's version is therefore what releases it; a package that changed without a new version only produces a warning. A failed job can be rerun, as it keeps the release of its first run.
 
 The workflow stays commented out until there is something to release, except for its `lint` job, which runs ShellCheck and Ruff on every push to `main`. To enable it, remove the `# ` at the start of the remaining lines; the header of the file lists what has to be set up before the first run.
 
