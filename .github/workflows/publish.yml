@@ -1,16 +1,17 @@
 # Only the job lint, ShellCheck and Ruff, runs for now: remove the "# " at the start of the other lines to enable the rest.
 #
 # # Releases the projects of .github/packages.sh on each push to main: every project whose
-# # __version__ has no tag <project>-v<version> yet is released on GitHub with that tag, the
-# # commits since its last release as notes, and its source code as committed, in
+# # __version__ has no tag <project>-v<version> yet is checked in Blender without a window,
+# # its scene built and saved as ./project.sh check does, and released on GitHub with that
+# # tag, the commits since its last release as notes, and its source code as committed, in
 # # <project>-<version>.zip: its folder, with the exporters of the root and the license, so
 # # that it renders on its own. ArtStation has no API to publish to, so the post itself is
 # # made manually. Raising a project's version is what releases it; a project changed with
 # # the same version only gets a warning. A failed job can be rerun: it keeps the release of
 # # its first run.
 # #
-# # The local CI (.github/act/ci.yml) renders every project in aljazmc/blender-debian; the
-# # release itself needs no Blender.
+# # It runs on GitHub's own ubuntu-latest, with the official build of Blender installed there;
+# # the local CI (.github/act/ci.yml) renders every project in aljazmc/blender-debian instead.
 #
 name: Release
 
@@ -61,12 +62,12 @@ jobs:
 #                       echo "::warning::$package changed since $(.github/packages.sh tag "$package") with the same version: raise its version to release it"
 #                   done
 #
-#     # one job a project: packs its source code and releases it on GitHub with its tag
+#     # one job a project: checks it in Blender, packs its source code and releases it on GitHub with its tag
 #     release:
 #         needs: plan
 #         if: needs.plan.outputs.packages != '[]'
 #         runs-on: ubuntu-latest
-#         timeout-minutes: 10
+#         timeout-minutes: 20
 #         permissions:
 #             contents: write  # to create the tag and the release
 #         strategy:
@@ -75,6 +76,8 @@ jobs:
 #                 package: ${{ fromJSON(needs.plan.outputs.packages) }}
 #         env:
 #             PACKAGE: ${{ matrix.package }}
+#             BLENDER: blender-5.2.3-linux-x64
+#             BLENDER_URL: https://download.blender.org/release/Blender5.2/blender-5.2.3-linux-x64.tar.xz
 #         steps:
 #             - uses: actions/checkout@v7
 #               with:
@@ -87,6 +90,21 @@ jobs:
 #                       echo "VERSION=$(.github/packages.sh version "$PACKAGE")"
 #                       echo "TAG=$(.github/packages.sh tag "$PACKAGE")"
 #                   } >> "$GITHUB_ENV"
+#
+#             - name: Install Blender
+#               run: |
+#                   sudo apt-get update
+#                   sudo apt-get install -y --no-install-recommends \
+#                       libegl1 libgl1 libsm6 libx11-6 libxfixes3 libxi6 \
+#                       libxkbcommon0 libxrender1 libxxf86vm1 xz-utils
+#                   curl -fsSL "$BLENDER_URL" | tar -xJ -C "$RUNNER_TEMP"
+#                   echo "$RUNNER_TEMP/$BLENDER" >> "$GITHUB_PATH"
+#
+#             # the whole script, without rendering, as ./project.sh check does
+#             - name: Check it in Blender, without a window
+#               run: |
+#                   blender -b --factory-startup --python-exit-code 1 -P saveblend.py -- "$PACKAGE"
+#                   test -s "blend/$PACKAGE.blend"
 #
 #             # the files as committed, under one folder <project>-<version>/
 #             - name: Pack the source code

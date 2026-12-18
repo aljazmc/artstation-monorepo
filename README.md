@@ -34,6 +34,7 @@ Blender and Ruff run in Docker, in [`aljazmc/blender-debian`](https://hub.docker
 ./project.sh png starter      # render build/starter100.png
 ./project.sh mp4 starter      # render build/starter.mp4
 ./project.sh blend starter    # save blend/starter.blend, for opening in Blender
+./project.sh check [project]  # build and save every project's scene, or one, without rendering
 ./project.sh lint             # lint with Ruff
 ./project.sh fix              # apply Ruff's fixes
 ./project.sh blender <args>   # run any Blender command, e.g. ./project.sh blender --version
@@ -71,7 +72,7 @@ Each project is a package of its own: it is tested, versioned and released indep
 .github/packages.sh unreleased           # the packages whose version has no release yet
 ```
 
-`.github/workflows/publish.yml` releases on every push to `main`: each package whose version has no tag `<package>-v<version>` yet is released on GitHub with that tag, the commits since its previous release as notes, and its source code as committed, in `<project>-<version>.zip`: its folder together with the exporters of the root and the license, so that it renders on its own. ArtStation offers no API for publishing, so the post itself is made manually; the release needs no Blender, as the local CI renders every project. Raising a package's version is therefore what releases it; a package that changed without a new version only produces a warning. A failed job can be rerun, as it keeps the release of its first run.
+`.github/workflows/publish.yml` releases on every push to `main`: each package whose version has no tag `<package>-v<version>` yet is checked in Blender without a window, its scene built and saved as `./project.sh check` does, and released on GitHub with that tag, the commits since its previous release as notes, and its source code as committed, in `<project>-<version>.zip`: its folder together with the exporters of the root and the license, so that it renders on its own. ArtStation offers no API for publishing, so the post itself is made manually. To run the same check locally at any time, use `./project.sh check`, which builds every project's scene headlessly in `aljazmc/blender-debian` in a few seconds; the local CI also renders frame 100 of each. Raising a package's version is therefore what releases it; a package that changed without a new version only produces a warning. A failed job can be rerun, as it keeps the release of its first run.
 
 The workflow stays commented out until there is something to release, except for its `lint` job, which runs ShellCheck and Ruff on every push to `main`. To enable it, remove the `# ` at the start of the remaining lines; the header of the file lists what has to be set up before the first run.
 

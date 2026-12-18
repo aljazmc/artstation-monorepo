@@ -5,6 +5,9 @@
 ##   ./project.sh png <project>      render frame 100 into build/<project>100.png
 ##   ./project.sh mp4 <project>      render the animation into build/<project>.mp4
 ##   ./project.sh blend <project>    save the scene into blend/<project>.blend, to open in Blender
+##   ./project.sh check [project]    build and save the scene of every project, or of one, in
+##                                   Blender without a window and without rendering, as the
+##                                   release workflow does before a release
 ##   ./project.sh lint               lint with Ruff, as the CI does
 ##   ./project.sh fix                write the fixes of Ruff
 ##   ./project.sh blender <args>     run Blender, e.g. ./project.sh blender --version
@@ -27,6 +30,24 @@ run() {
 export_project() {
     [ -n "${2:-}" ] || { echo "usage: ./project.sh ${3} <project>" >&2; exit 1; }
     run blender -b --python-exit-code 1 -P "$1" -- "$2"
+}
+
+## check [project]: builds the scene of every project of .github/packages.sh, or of
+## the one given, with saveblend.py, which runs the whole script without rendering
+check() {
+    local projects=() project
+    if [ -n "${1:-}" ]; then
+        .github/packages.sh path "$1" > /dev/null
+        projects=("$1")
+    else
+        mapfile -t projects < <(.github/packages.sh list)
+    fi
+    for project in "${projects[@]}"; do
+        rm -f "blend/$project.blend"
+        run blender -b --factory-startup --python-exit-code 1 -P saveblend.py -- "$project" > /dev/null
+        [ -s "blend/$project.blend" ] || { echo "$project: no blend/$project.blend" >&2; exit 1; }
+        echo "$project: ok"
+    done
 }
 
 clean() {
@@ -108,6 +129,7 @@ case "${1:-}" in
     png) export_project exportpng100.py "${2:-}" png ;;
     mp4) export_project exportmp4.py "${2:-}" mp4 ;;
     blend) export_project saveblend.py "${2:-}" blend ;;
+    check) check "${2:-}" ;;
     lint) run ruff check --no-cache . ;;
     fix) run ruff check --no-cache --fix . ;;
     blender) shift; run blender "$@" ;;
