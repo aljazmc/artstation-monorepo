@@ -33,8 +33,11 @@ Blender and Ruff run in Docker, in [`aljazmc/blender-debian`](https://hub.docker
 ./project.sh lint             # lint with Ruff
 ./project.sh fix              # write the fixes of Ruff
 ./project.sh blender <args>   # any Blender command, e.g. ./project.sh blender --version
+./project.sh clean [-n]       # remove build/, blend/ and the caches (-n only lists it)
 ./project.sh shell            # a shell in the container
 ```
+
+`clean` removes only what git ignores and does not track, so never a committed file or a secret, works from whichever directory it is run, and prints nothing unless something fails.
 
 `docker-compose.yml` runs them as the host user on the repository; `build/` and `blend/` are ignored by git. Blender renders on the CPU there: a frame of `starter` takes about 45 seconds, so `mp4` of its 250 frames takes hours; fewer `FRAMES` in the project's script make a quicker draft.
 

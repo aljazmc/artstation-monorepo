@@ -3,3 +3,9 @@ build/
 
 # scenes of saveblend.py
 blend/
+
+# bytecode of Python
+__pycache__/
+
+# cache of Ruff
+.ruff_cache/
