@@ -57,6 +57,10 @@ gh act --trust-project-actrc
 
 act reads `.actrc`, which runs `.github/act/ci.yml` in `aljazmc/blender-debian`. Without `--trust-project-actrc`, act ignores the container options in `.actrc`, which mount the output volume. The workflow lints the scripts with Ruff, renders frame 100 of every project, and copies the images to the `artstation-monorepo-ci` Docker volume, under `build/`.
 
+## Naming conventions
+
+A project's folder is `<name>` or `<theme>-<name>`, with its script `<name>.py`, whose `__version__` is a semantic version. A release is tagged `<project>-v<version>`, and its files are `<project>100.png` and `<project>.blend`: for example, `starter-v1.0.0`, `starter100.png` and `starter.blend`.
+
 ## Releases
 
 Each project is a package of its own: it is tested, versioned and released independently, while the tooling at the root is shared. `.github/packages.sh` defines the packages, the folders with their script `<name>.py`, versioned by its `__version__`, never `build/` or `blend/`, for the local CI and the release workflow alike:
